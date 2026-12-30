@@ -1,6 +1,6 @@
 <!doctype html><html lang="bg"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>МЪРТЪВ ГРАД — DEAD CITY v1.0</title><meta name="description" content="2D top-down zombie survival: отворен свят, loot, крафт, автомобили с ключове, инвентори в килограми.">
+<title>МЪРТЪВ ГРАД — DEAD CITY v2.0</title><meta name="description" content="2D zombie survival: радиация, moodles, рани по тялото, крафт със станции, лов, риболов, търговец, умения и професии.">
 <link rel="stylesheet" href="css/style.css"></head><body>
 <canvas id="game"></canvas>
 <div id="hud" class="hidden">
@@ -9,23 +9,29 @@
   <div class="bar"><span>🍖</span><i><b id="foodBar"></b></i></div>
   <div class="bar"><span>💧</span><i><b id="waterBar"></b></i></div>
   <div class="bar"><span>⚡</span><i><b id="stamBar"></b></i></div>
+  <div class="bar"><span>😴</span><i><b id="energyBar"></b></i></div>
   <div id="statusLine"></div>
+  <div id="moodles"></div>
  </div>
  <div id="topRight"><div id="clock">Ден 1 · 08:00</div><canvas id="minimap" width="132" height="100"></canvas><div id="objective"></div></div>
  <div id="msgWindow"><div id="msgText"></div><button id="msgClose">✕</button></div>
  <div id="tutorial"><div id="tutTitle">🎓 Обучение</div><div id="tutText"></div><div class="tutBtns"><button id="tutSkip">Пропусни</button><button id="tutLater">По-късно</button><button id="tutNext">Разбрах</button></div></div>
  <div id="hotbar"></div>
  <div id="weaponBox"></div>
- <div id="prompt"></div>
+ <button id="prompt"></button>
  <button id="fireBtn">🔥<small>СТРЕЛБА</small></button>
  <div id="stickL" class="stick"><div class="nub"></div></div>
  <div id="stickR" class="stick"><div class="nub"></div><span>МЕРНИК</span></div>
  <div id="sideBtns">
   <button id="actionBtn">✋<small>ДЕЙСТВИЕ</small></button>
-  <button id="reloadBtn">🔄<small>ПРЕЗАРЕДИ</small></button>
+  <button id="pushBtn">🫸<small>БУТНИ</small></button>
+  <button id="crouchBtn">🧎<small>ПРИКЛЯКАНЕ</small></button>
   <button id="sprintBtn">🏃<small>СПРИНТ</small></button>
+  <button id="reloadBtn">🔄<small>ПРЕЗАРЕДИ</small></button>
   <button id="invBtn">🎒<small>РАНИЦА</small></button>
   <button id="craftBtn">🛠️<small>КРАФТ</small></button>
+  <button id="healthBtn">🩺<small>ЗДРАВЕ</small></button>
+  <button id="skillsBtn">📈<small>УМЕНИЯ</small></button>
   <button id="mapBtn">🗺️<small>КАРТА</small></button>
   <button id="pauseBtn">⏸️</button>
  </div>
@@ -34,14 +40,16 @@
 
 <div id="menu">
  <div class="menuCard">
-  <div class="kicker">2D TOP-DOWN ZOMBIE SURVIVAL · v1.0</div>
+  <div class="kicker">2D ZOMBIE SURVIVAL · v2.0</div>
   <h1>МЪРТЪВ<br><span>ГРАД</span></h1><p class="sub">DEAD CITY</p>
-  <p class="desc">Голям отворен свят. Търси ресурси, крафтвай, намирай ключовете за колите, пази килограмите си и стигни до евакуацията. Нощем ордите идват.</p>
+  <p class="desc">Радиация, глад, студ и орди. Крафтвай със станции, лови, лови риба, търгувай в лагера на оцелелите, лекувай раните си и стигни до евакуацията.</p>
+  <div class="featureRow"><span>☢️ Радиация</span><span>😱 Moodles</span><span>🩸 Рани</span><span>🏕️ Лагер</span><span>📈 Умения</span></div>
   <button class="big primary" id="newBtn">▶ НОВА ИГРА</button>
+  <div class="slotLabel">Продължи от сейф (v1.0 сейфовете се мигрират автоматично)</div>
   <div class="slotRow"><button data-slot="1">Слот 1</button><button data-slot="2">Слот 2</button><button data-slot="3">Слот 3</button></div>
   <div class="slotRow"><button id="howBtn">🎓 Как се играе</button><button id="settingsBtn">⚙️ Настройки</button></div>
   <div id="bestLine"></div>
-  <p class="tiny">Ляв джойстик — движение · Десен — мерник · Бутон отляво — стрелба/удар</p>
+  <p class="tiny">Ляв джойстик — движение · Десен — мерник · Бутон отляво — стрелба/удар · 🧎 приклякане за stealth</p>
  </div>
 </div>
 
