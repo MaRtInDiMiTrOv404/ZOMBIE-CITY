@@ -1,0 +1,54 @@
+<!doctype html><html lang="bg"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>МЪРТЪВ ГРАД — DEAD CITY v1.0</title><meta name="description" content="2D top-down zombie survival: отворен свят, loot, крафт, автомобили с ключове, инвентори в килограми.">
+<link rel="stylesheet" href="css/style.css"></head><body>
+<canvas id="game"></canvas>
+<div id="hud" class="hidden">
+ <div id="bars">
+  <div class="bar"><span>❤️</span><i><b id="hpBar"></b></i><em id="hpTxt"></em></div>
+  <div class="bar"><span>🍖</span><i><b id="foodBar"></b></i></div>
+  <div class="bar"><span>💧</span><i><b id="waterBar"></b></i></div>
+  <div class="bar"><span>⚡</span><i><b id="stamBar"></b></i></div>
+  <div id="statusLine"></div>
+ </div>
+ <div id="topRight"><div id="clock">Ден 1 · 08:00</div><canvas id="minimap" width="132" height="100"></canvas><div id="objective"></div></div>
+ <div id="msgWindow"><div id="msgText"></div><button id="msgClose">✕</button></div>
+ <div id="tutorial"><div id="tutTitle">🎓 Обучение</div><div id="tutText"></div><div class="tutBtns"><button id="tutSkip">Пропусни</button><button id="tutLater">По-късно</button><button id="tutNext">Разбрах</button></div></div>
+ <div id="hotbar"></div>
+ <div id="weaponBox"></div>
+ <div id="prompt"></div>
+ <button id="fireBtn">🔥<small>СТРЕЛБА</small></button>
+ <div id="stickL" class="stick"><div class="nub"></div></div>
+ <div id="stickR" class="stick"><div class="nub"></div><span>МЕРНИК</span></div>
+ <div id="sideBtns">
+  <button id="actionBtn">✋<small>ДЕЙСТВИЕ</small></button>
+  <button id="reloadBtn">🔄<small>ПРЕЗАРЕДИ</small></button>
+  <button id="sprintBtn">🏃<small>СПРИНТ</small></button>
+  <button id="invBtn">🎒<small>РАНИЦА</small></button>
+  <button id="craftBtn">🛠️<small>КРАФТ</small></button>
+  <button id="mapBtn">🗺️<small>КАРТА</small></button>
+  <button id="pauseBtn">⏸️</button>
+ </div>
+ <div id="driveBtns" class="hidden"><button id="gasBtn">▲ ГАЗ</button><button id="brakeBtn">▼ СПИРАЧКА/ЗАДНА</button></div>
+</div>
+
+<div id="menu">
+ <div class="menuCard">
+  <div class="kicker">2D TOP-DOWN ZOMBIE SURVIVAL · v1.0</div>
+  <h1>МЪРТЪВ<br><span>ГРАД</span></h1><p class="sub">DEAD CITY</p>
+  <p class="desc">Голям отворен свят. Търси ресурси, крафтвай, намирай ключовете за колите, пази килограмите си и стигни до евакуацията. Нощем ордите идват.</p>
+  <button class="big primary" id="newBtn">▶ НОВА ИГРА</button>
+  <div class="slotRow"><button data-slot="1">Слот 1</button><button data-slot="2">Слот 2</button><button data-slot="3">Слот 3</button></div>
+  <div class="slotRow"><button id="howBtn">🎓 Как се играе</button><button id="settingsBtn">⚙️ Настройки</button></div>
+  <div id="bestLine"></div>
+  <p class="tiny">Ляв джойстик — движение · Десен — мерник · Бутон отляво — стрелба/удар</p>
+ </div>
+</div>
+
+<div id="panel" class="hidden"><div class="panelCard">
+ <div class="panelHead"><h2 id="panelTitle">Панел</h2><button id="panelClose">✕</button></div>
+ <div id="panelBody"></div>
+</div></div>
+
+<script src="js/data.js"></script><script src="js/core.js"></script><script src="js/game.js"></script>
+</body></html>
