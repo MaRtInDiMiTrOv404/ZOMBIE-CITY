@@ -1,0 +1,118 @@
+<!doctype html><html lang="bg"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>МЪРТЪВ ГРАД 3D — демо</title>
+<meta name="description" content="3D демо на МЪРТЪВ ГРАД: град, зомбита, стрелба и кола в браузъра.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0e12;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e8e4d8;touch-action:none;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;display:block}
+.hidden{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#topLeft{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;width:min(220px,44vw)}
+.bar{display:flex;align-items:center;gap:6px;margin-bottom:5px;font-size:13px}
+.bar i{flex:1;height:12px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);border-radius:6px;overflow:hidden}
+.bar b{display:block;height:100%;background:linear-gradient(90deg,#8e2f26,#c94f3d);width:100%;transition:width .2s}
+#stamBar{background:linear-gradient(90deg,#2e6b4f,#4fae7d)}
+#topRight{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;text-align:right;font-weight:700;text-shadow:0 1px 3px #000;font-size:15px;line-height:1.35}
+#ammo{font-size:22px}
+#cross{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);opacity:.9}
+#cross:before,#cross:after{content:"";position:absolute;background:#e8e4d8;box-shadow:0 0 3px #000}
+#cross:before{left:50%;top:0;width:2px;height:100%;transform:translateX(-50%)}
+#cross:after{top:50%;left:0;height:2px;width:100%;transform:translateY(-50%)}
+#msg{position:absolute;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(92vw,440px);height:56px;background:rgba(10,12,16,.78);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 12px;font-size:14px;display:flex;align-items:center;justify-content:center;text-align:center;backdrop-filter:blur(4px)}
+#prompt{position:absolute;bottom:31%;left:50%;transform:translateX(-50%);background:rgba(10,12,16,.8);border:1px solid #c9a44f;color:#f0d48a;border-radius:10px;padding:8px 14px;font-size:15px;font-weight:700}
+.stick{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.22);pointer-events:auto}
+#stickL{left:16px}
+.nub{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.4);transform:translate(-50%,-50%)}
+.stick span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;letter-spacing:1px;color:#cfc9b8;text-shadow:0 1px 2px #000}
+.btn{position:absolute;pointer-events:auto;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:rgba(20,24,30,.62);color:#fff;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+.btn small{font-size:9px;letter-spacing:.5px}
+.btn:active{background:rgba(201,79,61,.75)}
+#fireBtn{left:18px;bottom:calc(168px + env(safe-area-inset-bottom));width:92px;height:92px;font-size:30px;background:rgba(142,47,38,.62)}
+#sprintBtn{right:18px;bottom:calc(150px + env(safe-area-inset-bottom));width:68px;height:68px;font-size:24px}
+#actionBtn{right:98px;bottom:calc(52px + env(safe-area-inset-bottom));width:76px;height:76px;font-size:26px}
+#reloadBtn{right:18px;bottom:calc(52px + env(safe-area-inset-bottom));width:68px;height:68px;font-size:24px}
+#camBtn{right:18px;bottom:calc(232px + env(safe-area-inset-bottom));width:56px;height:56px;font-size:20px}
+#pauseBtn{position:absolute;top:calc(86px + env(safe-area-inset-top));right:12px;width:46px;height:46px;font-size:18px}
+#lookHint{position:absolute;right:16px;bottom:calc(22px + env(safe-area-inset-bottom));width:124px;text-align:center;font-size:10px;letter-spacing:1px;color:#cfc9b8;text-shadow:0 1px 2px #000;opacity:.75}
+.screen{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,rgba(70,40,30,.55),rgba(5,7,10,.92) 70%);padding:16px}
+.card{width:min(560px,94vw);max-height:94dvh;overflow:auto;background:rgba(14,17,22,.92);border:1px solid rgba(201,164,79,.45);border-radius:18px;padding:22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.card h1{margin:0;font-size:clamp(30px,8vw,48px);letter-spacing:2px;color:#e8e4d8}
+.card h1 em{color:#c94f3d;font-style:normal}
+.card h2{margin:4px 0 12px;font-size:15px;letter-spacing:4px;color:#c9a44f;font-weight:700}
+.card p{font-size:15px;line-height:1.55;color:#d8d2c2}
+.ctrls{text-align:left;font-size:14px;line-height:1.7;background:rgba(255,255,255,.05);border-radius:12px;padding:12px 16px;margin:14px 0}
+.big{display:block;width:100%;padding:16px;margin-top:12px;border:0;border-radius:14px;background:linear-gradient(180deg,#b0402f,#8e2f26);color:#fff;font-size:19px;font-weight:800;letter-spacing:1px;cursor:pointer}
+.big.alt{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);font-size:16px}
+a{color:#f0d48a}
+#dmg{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse,transparent 55%,rgba(160,20,10,.55));opacity:0;transition:opacity .15s}
+@media (orientation:landscape) and (max-height:500px){
+ #fireBtn{width:76px;height:76px;bottom:calc(150px + env(safe-area-inset-bottom));font-size:24px}
+ .stick{width:104px;height:104px}
+ #msg{height:48px;top:calc(52px + env(safe-area-inset-top))}
+ #camBtn{bottom:calc(196px + env(safe-area-inset-bottom))}
+ #sprintBtn{bottom:calc(132px + env(safe-area-inset-bottom))}
+}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="dmg"></div>
+<div id="hud" class="hidden">
+ <div id="topLeft">
+  <div class="bar"><span>❤️</span><i><b id="hpBar"></b></i><span id="hpTxt">100</span></div>
+  <div class="bar"><span>⚡</span><i><b id="stamBar"></b></i></div>
+ </div>
+ <div id="topRight"><div id="wave">Вълна 1</div><div id="kills">🧟 0</div><div id="ammo">12 / 60</div></div>
+ <button id="pauseBtn" class="btn">⏸</button>
+ <div id="cross"></div>
+ <div id="msg">Оцелей. Нощем ордите идват.</div>
+ <div id="prompt" class="hidden"></div>
+ <button id="fireBtn" class="btn">🔥<small>СТРЕЛБА</small></button>
+ <div id="stickL" class="stick"><div class="nub"></div><span>ДВИЖЕНИЕ</span></div>
+ <div id="lookHint">ПЛЪЗНИ ЗА<br>ОГЛЕЖДАНЕ</div>
+ <button id="camBtn" class="btn">👁<small>КАМЕРА</small></button>
+ <button id="sprintBtn" class="btn">🏃<small>СПРИНТ</small></button>
+ <button id="actionBtn" class="btn">✋<small>ДЕЙСТВИЕ</small></button>
+ <button id="reloadBtn" class="btn">↻<small>ЗАРЕДИ</small></button>
+</div>
+
+<div id="startScr" class="screen"><div class="card">
+ <h1>МЪРТЪВ <em>ГРАД</em></h1><h2>3D ДЕМО</h2>
+ <p>Същият мъртъв град, но в 3D. Здрач, мъгла, изоставени коли и зомбита на вълни. Намери жълтата кола — тя се кара.</p>
+ <div class="ctrls">
+  🕹 <b>Ляв джойстик</b> — движение<br>
+  👉 <b>Плъзгане вдясно</b> — оглеждане / мерник<br>
+  🔥 <b>Бутон отляво</b> — стрелба<br>
+  🏃 Спринт · ✋ Действие (кола) · ↻ Зареждане · 👁 Камера 1-во/3-то лице<br>
+  ⌨️ Компютър: WASD, мишка за оглеждане, клик за стрелба, Shift спринт, E действие, R зареждане, C камера
+ </div>
+ <button id="startBtn" class="big">▶ ИГРАЙ</button>
+ <button id="to2d" class="big alt">← Към 2D играта</button>
+</div></div>
+
+<div id="deadScr" class="screen hidden"><div class="card">
+ <h1>ТИ <em>УМРЯ</em></h1><h2 id="deadStats"></h2>
+ <p>Градът печели този път.</p>
+ <button id="retryBtn" class="big">↻ ОТНОВО</button>
+ <button id="dead2d" class="big alt">← Към 2D играта</button>
+</div></div>
+
+<div id="pauseScr" class="screen hidden"><div class="card">
+ <h1>ПАУЗА</h1><h2>МЪРТЪВ ГРАД 3D</h2>
+ <button id="resumeBtn" class="big">▶ ПРОДЪЛЖИ</button>
+ <button id="restartBtn" class="big alt">↻ Рестарт</button>
+ <button id="pause2d" class="big alt">← Към 2D играта</button>
+</div></div>
+
+<div id="errScr" class="screen hidden"><div class="card">
+ <h1>НЯМА <em>ВРЪЗКА</em></h1><h2>3D ДВИГАТЕЛЯТ НЕ СЕ ЗАРЕДИ</h2>
+ <p>За 3D демото трябва интернет при първо зареждане. Провери връзката и опитай пак.</p>
+ <button class="big" onclick="location.reload()">↻ ОПИТАЙ ПАК</button>
+ <button class="big alt" onclick="location.href='../'">← Към 2D играта</button>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+if(!window.THREE){document.getElementById('errScr').classList.remove('hidden');document.getElementById('startScr').classList.add('hidden');}
+</script>
+<script src="game3d.js"></script>
+</body></html>

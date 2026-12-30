@@ -48,6 +48,7 @@
   <div class="slotLabel">Продължи от сейф (v1.0 сейфовете се мигрират автоматично)</div>
   <div class="slotRow"><button data-slot="1">Слот 1</button><button data-slot="2">Слот 2</button><button data-slot="3">Слот 3</button></div>
   <div class="slotRow"><button id="howBtn">🎓 Как се играе</button><button id="settingsBtn">⚙️ Настройки</button></div>
+  <div class="slotRow"><button id="to3dBtn">🧟 3D ДЕМО — пробвай в 3D</button></div>
   <div id="bestLine"></div>
   <p class="tiny">Ляв джойстик — движение · Десен — мерник · Бутон отляво — стрелба/удар · 🧎 приклякане за stealth</p>
  </div>
@@ -59,4 +60,4 @@
 </div></div>
 
 <script src="js/data.js"></script><script src="js/core.js"></script><script src="js/game.js"></script>
-</body></html>
+<script>document.getElementById("to3dBtn").onclick=function(){location.href="3d/";};</script></body></html>
