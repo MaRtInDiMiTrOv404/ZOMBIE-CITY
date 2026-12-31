@@ -1,4 +1,10 @@
-# МЪРТЪВ ГРАД — DEAD CITY v2.0
+# МЪРТЪВ ГРАД / DEAD CITY — zombie survival в браузъра
+
+**▶ Играй на живо / Play live: https://zombie-city.pages.dev** · 3D демо: https://zombie-city.pages.dev/3d
+
+2D top-down open-world survival (vanilla HTML/CSS/JS, Canvas): loot, крафт, инвентар с тегло в кг, коли само с техния ключ, мобилни контроли. Подробности по-долу.
+
+---
 
 2D zombie survival в браузъра (HTML/CSS/JS, без зависимости). Оригинални имена, текстове и арт; механиките са вдъхновени от жанра survival (Day R / Project Zomboid като референция за системи, без копиране).
 
