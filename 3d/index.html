@@ -1,57 +1,104 @@
 <!doctype html><html lang="bg"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>МЪРТЪВ ГРАД 3D — демо</title>
-<meta name="description" content="3D демо на МЪРТЪВ ГРАД: град, зомбита, стрелба и кола в браузъра.">
+<title>МЪРТЪВ ГРАД 3D v1.0</title>
+<meta name="description" content="МЪРТЪВ ГРАД 3D v1.0 — first person zombie survival в браузъра: огнестрелни оръжия, мерник, инвентари, крафт, коли с ключове, ден и нощ.">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b0e12;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e8e4d8;touch-action:none;user-select:none;-webkit-user-select:none}
 #c{position:fixed;inset:0;display:block}
 .hidden{display:none!important}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5}
-#topLeft{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;width:min(220px,44vw)}
-.bar{display:flex;align-items:center;gap:6px;margin-bottom:5px;font-size:13px}
-.bar i{flex:1;height:12px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);border-radius:6px;overflow:hidden}
-.bar b{display:block;height:100%;background:linear-gradient(90deg,#8e2f26,#c94f3d);width:100%;transition:width .2s}
+#topLeft{position:absolute;top:calc(8px + env(safe-area-inset-top));left:10px;width:min(190px,42vw)}
+.bar{display:flex;align-items:center;gap:5px;margin-bottom:4px;font-size:12px;text-shadow:0 1px 2px #000}
+.bar i{flex:1;height:11px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);border-radius:6px;overflow:hidden}
+.bar b{display:block;height:100%;width:100%;transition:width .2s}
+#hpBar{background:linear-gradient(90deg,#8e2f26,#c94f3d)}
+#foodBar{background:linear-gradient(90deg,#8a5a1e,#d09a3e)}
+#waterBar{background:linear-gradient(90deg,#1e5a7a,#3e9ad0)}
 #stamBar{background:linear-gradient(90deg,#2e6b4f,#4fae7d)}
-#topRight{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;text-align:right;font-weight:700;text-shadow:0 1px 3px #000;font-size:15px;line-height:1.35}
-#ammo{font-size:22px}
-#cross{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);opacity:.9}
-#cross:before,#cross:after{content:"";position:absolute;background:#e8e4d8;box-shadow:0 0 3px #000}
+#statusIcons{font-size:15px;min-height:19px;text-shadow:0 1px 3px #000}
+#topRight{position:absolute;top:calc(8px + env(safe-area-inset-top));right:10px;text-align:right;font-weight:700;text-shadow:0 1px 3px #000;font-size:14px;line-height:1.3}
+#clock{color:#f0d48a}
+#weaponName{font-size:13px;color:#cfc9b8}
+#ammo{font-size:24px;line-height:1.1}
+#ammo.low{color:#ff7a5e}
+#cross{position:absolute;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%)}
+#cross:before,#cross:after{content:"";position:absolute;background:#e8e4d8;box-shadow:0 0 3px #000,0 0 2px #000}
 #cross:before{left:50%;top:0;width:2px;height:100%;transform:translateX(-50%)}
 #cross:after{top:50%;left:0;height:2px;width:100%;transform:translateY(-50%)}
-#msg{position:absolute;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(92vw,440px);height:56px;background:rgba(10,12,16,.78);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 12px;font-size:14px;display:flex;align-items:center;justify-content:center;text-align:center;backdrop-filter:blur(4px)}
-#prompt{position:absolute;bottom:31%;left:50%;transform:translateX(-50%);background:rgba(10,12,16,.8);border:1px solid #c9a44f;color:#f0d48a;border-radius:10px;padding:8px 14px;font-size:15px;font-weight:700}
-.stick{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.22);pointer-events:auto}
+#cross .dot{position:absolute;left:50%;top:50%;width:3px;height:3px;border-radius:50%;background:#ff5a3c;transform:translate(-50%,-50%)}
+#hitmark{position:absolute;left:50%;top:50%;width:30px;height:30px;transform:translate(-50%,-50%) rotate(45deg);opacity:0}
+#hitmark:before,#hitmark:after{content:"";position:absolute;background:#fff;box-shadow:0 0 4px #000}
+#hitmark:before{left:50%;top:0;width:3px;height:100%;transform:translateX(-50%)}
+#hitmark:after{top:50%;left:0;height:3px;width:100%;transform:translateY(-50%)}
+#hitmark.head:before,#hitmark.head:after{background:#ff3b2a}
+/* ЕДИН фиксиран прозорец за всички текстове/известия */
+#msg{position:absolute;top:calc(150px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(92vw,440px);height:54px;background:rgba(10,12,16,.78);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:6px 12px;font-size:14px;line-height:1.3;display:flex;align-items:center;justify-content:center;text-align:center;backdrop-filter:blur(4px);overflow:hidden;transition:opacity .3s}
+#prompt{position:absolute;bottom:34%;left:50%;transform:translateX(-50%);background:rgba(10,12,16,.85);border:1px solid #c9a44f;color:#f0d48a;border-radius:10px;padding:8px 14px;font-size:15px;font-weight:700;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+.stick{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.22);pointer-events:auto}
 #stickL{left:16px}
 .nub{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.4);transform:translate(-50%,-50%)}
 .stick span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;letter-spacing:1px;color:#cfc9b8;text-shadow:0 1px 2px #000}
-.btn{position:absolute;pointer-events:auto;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:rgba(20,24,30,.62);color:#fff;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
-.btn small{font-size:9px;letter-spacing:.5px}
-.btn:active{background:rgba(201,79,61,.75)}
-#fireBtn{left:18px;bottom:calc(168px + env(safe-area-inset-bottom));width:92px;height:92px;font-size:30px;background:rgba(142,47,38,.62)}
-#sprintBtn{right:18px;bottom:calc(150px + env(safe-area-inset-bottom));width:68px;height:68px;font-size:24px}
-#actionBtn{right:98px;bottom:calc(52px + env(safe-area-inset-bottom));width:76px;height:76px;font-size:26px}
-#reloadBtn{right:18px;bottom:calc(52px + env(safe-area-inset-bottom));width:68px;height:68px;font-size:24px}
-#camBtn{right:18px;bottom:calc(232px + env(safe-area-inset-bottom));width:56px;height:56px;font-size:20px}
-#pauseBtn{position:absolute;top:calc(86px + env(safe-area-inset-top));right:12px;width:46px;height:46px;font-size:18px}
-#lookHint{position:absolute;right:16px;bottom:calc(22px + env(safe-area-inset-bottom));width:124px;text-align:center;font-size:10px;letter-spacing:1px;color:#cfc9b8;text-shadow:0 1px 2px #000;opacity:.75}
-.screen{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,rgba(70,40,30,.55),rgba(5,7,10,.92) 70%);padding:16px}
-.card{width:min(560px,94vw);max-height:94dvh;overflow:auto;background:rgba(14,17,22,.92);border:1px solid rgba(201,164,79,.45);border-radius:18px;padding:22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.7)}
-.card h1{margin:0;font-size:clamp(30px,8vw,48px);letter-spacing:2px;color:#e8e4d8}
+.btn{position:absolute;pointer-events:auto;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:rgba(20,24,30,.6);color:#fff;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(3px);padding:0;cursor:pointer}
+.btn small{font-size:8px;letter-spacing:.4px}
+.btn:active,.btn.on{background:rgba(201,79,61,.8)}
+#fireBtn{right:16px;bottom:calc(88px + env(safe-area-inset-bottom));width:90px;height:90px;font-size:32px;background:rgba(142,47,38,.62)}
+#adsBtn{right:26px;bottom:calc(192px + env(safe-area-inset-bottom));width:62px;height:62px;font-size:24px}
+#reloadBtn{right:118px;bottom:calc(88px + env(safe-area-inset-bottom));width:58px;height:58px;font-size:22px}
+#actionBtn{right:112px;bottom:calc(160px + env(safe-area-inset-bottom));width:68px;height:68px;font-size:26px}
+#weaponBtn{right:26px;bottom:calc(268px + env(safe-area-inset-bottom));width:56px;height:56px;font-size:22px}
+#sprintBtn{left:24px;bottom:calc(164px + env(safe-area-inset-bottom));width:62px;height:62px;font-size:24px}
+#topBtns{position:absolute;top:calc(96px + env(safe-area-inset-top));right:10px;display:flex;gap:7px;pointer-events:auto}
+#topBtns .btn{position:static;width:46px;height:46px;font-size:19px}
+#lookHint{position:absolute;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));width:110px;text-align:center;font-size:10px;letter-spacing:1px;color:#cfc9b8;text-shadow:0 1px 2px #000;opacity:.7}
+.screen{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,rgba(70,40,30,.5),rgba(5,7,10,.9) 72%);padding:14px}
+.card{position:relative;width:min(580px,95vw);max-height:95dvh;overflow:auto;background:rgba(14,17,22,.94);border:1px solid rgba(201,164,79,.45);border-radius:18px;padding:20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.card h1{margin:0;font-size:clamp(28px,8vw,46px);letter-spacing:2px}
 .card h1 em{color:#c94f3d;font-style:normal}
-.card h2{margin:4px 0 12px;font-size:15px;letter-spacing:4px;color:#c9a44f;font-weight:700}
+.card h2{margin:4px 0 10px;font-size:14px;letter-spacing:4px;color:#c9a44f;font-weight:700}
 .card p{font-size:15px;line-height:1.55;color:#d8d2c2}
-.ctrls{text-align:left;font-size:14px;line-height:1.7;background:rgba(255,255,255,.05);border-radius:12px;padding:12px 16px;margin:14px 0}
-.big{display:block;width:100%;padding:16px;margin-top:12px;border:0;border-radius:14px;background:linear-gradient(180deg,#b0402f,#8e2f26);color:#fff;font-size:19px;font-weight:800;letter-spacing:1px;cursor:pointer}
-.big.alt{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);font-size:16px}
+.ctrls{text-align:left;font-size:14px;line-height:1.65;background:rgba(255,255,255,.05);border-radius:12px;padding:12px 16px;margin:12px 0}
+.big{display:block;width:100%;padding:15px;margin-top:11px;border:0;border-radius:14px;background:linear-gradient(180deg,#b0402f,#8e2f26);color:#fff;font-size:18px;font-weight:800;letter-spacing:1px;cursor:pointer}
+.big.alt{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);font-size:15px;padding:12px}
+.big:disabled{opacity:.45}
+.xBtn{position:absolute;top:10px;right:10px;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(142,47,38,.85);color:#fff;font-size:22px;font-weight:900;cursor:pointer;z-index:2}
+.panelTitle{text-align:left;font-size:20px;font-weight:900;letter-spacing:1px;margin:2px 54px 10px 2px}
+.panelTitle span{color:#c9a44f;font-size:14px;font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.07);color:#e8e4d8;font-size:13px;font-weight:700;cursor:pointer}
+.chip.on{background:#8e2f26;border-color:#c94f3d}
+#invList,#craftList{text-align:left;max-height:44dvh;overflow:auto}
+.row{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid rgba(255,255,255,.12);border-radius:12px;margin-bottom:7px;background:rgba(255,255,255,.04);cursor:pointer}
+.row.sel{border-color:#c9a44f;background:rgba(201,164,79,.14)}
+.row .ic{font-size:24px;width:34px;text-align:center}
+.row .nm{flex:1;font-weight:700;font-size:15px}
+.row .nm small{display:block;font-weight:400;color:#b8b2a2;font-size:12px}
+.row .qt{font-weight:900;color:#f0d48a}
+.row .wt{color:#9a958a;font-size:12px;width:52px;text-align:right}
+#invDetail{text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px;margin-top:10px;font-size:14px;line-height:1.5}
+#invDetail .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.act{flex:1;min-width:100px;padding:12px;border-radius:11px;border:0;background:linear-gradient(180deg,#b0402f,#8e2f26);color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+.act.alt{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3)}
+.act:disabled{opacity:.4}
+#weightBarWrap{height:14px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);border-radius:7px;overflow:hidden;margin:4px 0 10px}
+#weightBar{height:100%;background:linear-gradient(90deg,#8a5a1e,#d09a3e);width:0}
+.cost{font-size:13px;color:#cfc9b8}
+.cost .lack{color:#ff7a5e;font-weight:800}
+.craftBtn{padding:11px 16px;border-radius:11px;border:0;background:linear-gradient(180deg,#b0402f,#8e2f26);color:#fff;font-weight:800;cursor:pointer;white-space:nowrap}
+.craftBtn:disabled{opacity:.4}
+select{background:#1c2026;color:#e8e4d8;border:1px solid rgba(255,255,255,.3);border-radius:9px;padding:10px;font-size:15px}
+#dmg{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse,transparent 52%,rgba(160,20,10,.6));opacity:0;transition:opacity .15s}
 a{color:#f0d48a}
-#dmg{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse,transparent 55%,rgba(160,20,10,.55));opacity:0;transition:opacity .15s}
 @media (orientation:landscape) and (max-height:500px){
- #fireBtn{width:76px;height:76px;bottom:calc(150px + env(safe-area-inset-bottom));font-size:24px}
- .stick{width:104px;height:104px}
- #msg{height:48px;top:calc(52px + env(safe-area-inset-top))}
- #camBtn{bottom:calc(196px + env(safe-area-inset-bottom))}
+ .stick{width:104px;height:104px;bottom:calc(16px + env(safe-area-inset-bottom))}
+ #fireBtn{width:78px;height:78px;bottom:calc(70px + env(safe-area-inset-bottom))}
+ #adsBtn{bottom:calc(158px + env(safe-area-inset-bottom));width:54px;height:54px}
+ #reloadBtn{bottom:calc(70px + env(safe-area-inset-bottom));right:104px}
+ #actionBtn{bottom:calc(138px + env(safe-area-inset-bottom));right:98px;width:60px;height:60px}
+ #weaponBtn{left:24px;right:auto;bottom:calc(198px + env(safe-area-inset-bottom));width:50px;height:50px}
  #sprintBtn{bottom:calc(132px + env(safe-area-inset-bottom))}
+ #msg{height:46px;top:calc(148px + env(safe-area-inset-top))}
+ #invList,#craftList{max-height:36dvh}
 }
 </style></head><body>
 <canvas id="c"></canvas>
@@ -59,53 +106,118 @@ a{color:#f0d48a}
 <div id="hud" class="hidden">
  <div id="topLeft">
   <div class="bar"><span>❤️</span><i><b id="hpBar"></b></i><span id="hpTxt">100</span></div>
+  <div class="bar"><span>🍗</span><i><b id="foodBar"></b></i></div>
+  <div class="bar"><span>💧</span><i><b id="waterBar"></b></i></div>
   <div class="bar"><span>⚡</span><i><b id="stamBar"></b></i></div>
+  <div id="statusIcons"></div>
  </div>
- <div id="topRight"><div id="wave">Вълна 1</div><div id="kills">🧟 0</div><div id="ammo">12 / 60</div></div>
- <button id="pauseBtn" class="btn">⏸</button>
- <div id="cross"></div>
- <div id="msg">Оцелей. Нощем ордите идват.</div>
+ <div id="topRight"><div id="clock">Ден 1 · 09:00</div><div id="kills">🧟 0</div><div id="weaponName">Пистолет</div><div id="ammo">12 / 48</div></div>
+ <div id="topBtns">
+  <button id="invBtn" class="btn" title="Раница (I)">🎒</button>
+  <button id="craftBtn" class="btn" title="Крафт (C)">🛠️</button>
+  <button id="flashBtn" class="btn" title="Фенер (F)">🔦</button>
+  <button id="camBtn" class="btn" title="Камера (V)">👁</button>
+  <button id="pauseBtn" class="btn" title="Пауза">⏸</button>
+ </div>
+ <div id="cross"><span class="dot"></span></div>
+ <div id="hitmark"></div>
+ <div id="msg">Оцелей в мъртвия град.</div>
  <div id="prompt" class="hidden"></div>
- <button id="fireBtn" class="btn">🔥<small>СТРЕЛБА</small></button>
  <div id="stickL" class="stick"><div class="nub"></div><span>ДВИЖЕНИЕ</span></div>
- <div id="lookHint">ПЛЪЗНИ ЗА<br>ОГЛЕЖДАНЕ</div>
- <button id="camBtn" class="btn">👁<small>КАМЕРА</small></button>
  <button id="sprintBtn" class="btn">🏃<small>СПРИНТ</small></button>
+ <div id="lookHint">ПЛЪЗНИ ЗА<br>ОГЛЕЖДАНЕ</div>
+ <button id="weaponBtn" class="btn">🔫<small>ОРЪЖИЕ</small></button>
+ <button id="adsBtn" class="btn">🎯<small>ПРИЦЕЛ</small></button>
  <button id="actionBtn" class="btn">✋<small>ДЕЙСТВИЕ</small></button>
- <button id="reloadBtn" class="btn">↻<small>ЗАРЕДИ</small></button>
+ <button id="reloadBtn" class="btn">🔄<small>ЗАРЕДИ</small></button>
+ <button id="fireBtn" class="btn">🔥<small>СТРЕЛБА</small></button>
 </div>
 
 <div id="startScr" class="screen"><div class="card">
- <h1>МЪРТЪВ <em>ГРАД</em></h1><h2>3D ДЕМО</h2>
- <p>Същият мъртъв град, но в 3D. Здрач, мъгла, изоставени коли и зомбита на вълни. Намери жълтата кола — тя се кара.</p>
+ <h1>МЪРТЪВ <em>ГРАД</em></h1><h2>3D v1.0 · FIRST PERSON</h2>
+ <p>Същият мъртъв град като 2D, но през твоите очи: мерник, огнестрелни оръжия, къщи с loot, раница, крафт и коли, които палят само с техния ключ. Денем е по-спокойно. Нощем идват.</p>
  <div class="ctrls">
-  🕹 <b>Ляв джойстик</b> — движение<br>
-  👉 <b>Плъзгане вдясно</b> — оглеждане / мерник<br>
-  🔥 <b>Бутон отляво</b> — стрелба<br>
-  🏃 Спринт · ✋ Действие (кола) · ↻ Зареждане · 👁 Камера 1-во/3-то лице<br>
-  ⌨️ Компютър: WASD, мишка за оглеждане, клик за стрелба, Shift спринт, E действие, R зареждане, C камера
+  🕹 <b>Ляв джойстик</b> движение · <b>плъзгане вдясно</b> оглеждане<br>
+  🔥 Стрелба · 🎯 Прицел (ADS) · 🔄 Зареждане · 🔫 Смяна на оръжие<br>
+  ✋ Взимане/кола · 🏃 Спринт · 🎒 Раница · 🛠️ Крафт · 🔦 Фенер · 👁 1-во/3-то лице<br>
+  ⌨️ Компютър: WASD + мишка (клик = заключване), ляв бутон стрелба, десен прицел, Shift спринт, E действие, R, F, I, C, 1–4, V, Esc пауза
  </div>
- <button id="startBtn" class="big">▶ ИГРАЙ</button>
+ <button id="continueBtn" class="big hidden">▶ ПРОДЪЛЖИ</button>
+ <button id="startBtn" class="big">🆕 НОВА ИГРА</button>
+ <button id="tutBtn" class="big alt">🎓 Обучение</button>
+ <button id="setBtn" class="big alt">⚙️ Настройки</button>
  <button id="to2d" class="big alt">← Към 2D играта</button>
+</div></div>
+
+<div id="invScr" class="screen hidden"><div class="card">
+ <button class="xBtn" data-close="invScr">✕</button>
+ <div class="panelTitle">🎒 РАНИЦА <span id="weightTxt"></span></div>
+ <div id="weightBarWrap"><div id="weightBar"></div></div>
+ <div class="chips" id="invChips"></div>
+ <div id="invList"></div>
+ <div id="invDetail">Докосни предмет за детайли и действия.</div>
+</div></div>
+
+<div id="craftScr" class="screen hidden"><div class="card">
+ <button class="xBtn" data-close="craftScr">✕</button>
+ <div class="panelTitle">🛠️ КРАФТ <span>материалите се изразходват</span></div>
+ <div id="craftList"></div>
+</div></div>
+
+<div id="tutScr" class="screen hidden"><div class="card">
+ <button class="xBtn" data-close="tutScr">✕</button>
+ <div class="panelTitle">🎓 ОБУЧЕНИЕ</div>
+ <div class="ctrls">
+  1️⃣ <b>Движение:</b> ляв джойстик / WASD. 🏃 или Shift — спринт (харчи издръжливост).<br>
+  2️⃣ <b>Оглеждане:</b> плъзгай вдясно / мишка. 👁 или V — първо/трето лице.<br>
+  3️⃣ <b>Мерник и прицел:</b> кръстът в средата е мерникът. 🎯 или десен бутон — ADS: приближава и стеснява разсея. Снайперът приближава най-много.<br>
+  4️⃣ <b>Стрелба:</b> 🔥 или ляв бутон. Главата е ×2.5 щети. Стрелбата се чува — зомбитата идват към шума!<br>
+  5️⃣ <b>Оръжия:</b> 🔫 или 1–4: пистолет, дробовик, автомат, снайпер. 🔄 или R — презареждане. Нови оръжия и патрони се намират като loot.<br>
+  6️⃣ <b>Loot:</b> светещите предмети се взимат с ✋ / E. Влез в къщите с отворена врата — вътре има храна, лекарства и материали.<br>
+  7️⃣ <b>Раница 🎒:</b> всичко тежи в кг. Яж, пий, превързвай се, лекувай инфекция с антибиотик, изхвърляй излишното.<br>
+  8️⃣ <b>Крафт 🛠️:</b> превръзки, шина, Молотов, факла, патрони, по-голяма раница — от намерени материали.<br>
+  9️⃣ <b>Коли 🚗:</b> всяка пали само с <b>нейния ключ</b> — свети наблизо или в къща. Горивото свършва, ударите повреждат. Прегазвай зомбита с газ.<br>
+  🔟 <b>Нощ:</b> 🔦 или F — фенер. Нощем зомбитата са по-бързи и по-агресивни. Оцелей.
+ </div>
+ <button class="big" data-close="tutScr">✔ РАЗБРАХ</button>
+</div></div>
+
+<div id="setScr" class="screen hidden"><div class="card">
+ <button class="xBtn" data-close="setScr">✕</button>
+ <div class="panelTitle">⚙️ НАСТРОЙКИ</div>
+ <div class="ctrls">
+  Качество на графиката:<br>
+  <select id="qualitySel">
+   <option value="auto">Автоматично (препоръчано за телефон)</option>
+   <option value="high">Високо</option>
+   <option value="low">Ниско (по-плавно)</option>
+  </select>
+  <p style="margin:10px 0 0">Автоматичното сваля резолюцията и сенките, ако телефонът се затрудни.</p>
+ </div>
+ <button class="big" data-close="setScr">✔ ГОТОВО</button>
+</div></div>
+
+<div id="pauseScr" class="screen hidden"><div class="card">
+ <button class="xBtn" data-close="pauseScr">✕</button>
+ <h1>ПАУЗА</h1><h2>МЪРТЪВ ГРАД 3D v1.0</h2>
+ <button id="resumeBtn" class="big">▶ ПРОДЪЛЖИ</button>
+ <button id="pauseTutBtn" class="big alt">🎓 Обучение</button>
+ <button id="pauseSetBtn" class="big alt">⚙️ Настройки</button>
+ <button id="saveBtn" class="big alt">💾 Запази сега</button>
+ <button id="restartBtn" class="big alt">↻ Нова игра</button>
+ <button id="pause2d" class="big alt">← Към 2D играта</button>
 </div></div>
 
 <div id="deadScr" class="screen hidden"><div class="card">
  <h1>ТИ <em>УМРЯ</em></h1><h2 id="deadStats"></h2>
  <p>Градът печели този път.</p>
- <button id="retryBtn" class="big">↻ ОТНОВО</button>
+ <button id="retryBtn" class="big">↻ НОВА ИГРА</button>
  <button id="dead2d" class="big alt">← Към 2D играта</button>
-</div></div>
-
-<div id="pauseScr" class="screen hidden"><div class="card">
- <h1>ПАУЗА</h1><h2>МЪРТЪВ ГРАД 3D</h2>
- <button id="resumeBtn" class="big">▶ ПРОДЪЛЖИ</button>
- <button id="restartBtn" class="big alt">↻ Рестарт</button>
- <button id="pause2d" class="big alt">← Към 2D играта</button>
 </div></div>
 
 <div id="errScr" class="screen hidden"><div class="card">
  <h1>НЯМА <em>ВРЪЗКА</em></h1><h2>3D ДВИГАТЕЛЯТ НЕ СЕ ЗАРЕДИ</h2>
- <p>За 3D демото трябва интернет при първо зареждане. Провери връзката и опитай пак.</p>
+ <p>За 3D играта трябва интернет при първо зареждане. Провери връзката и опитай пак.</p>
  <button class="big" onclick="location.reload()">↻ ОПИТАЙ ПАК</button>
  <button class="big alt" onclick="location.href='../'">← Към 2D играта</button>
 </div></div>
